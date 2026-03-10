@@ -20,6 +20,10 @@ This project includes all four required parts from the assignment:
 4. **Dashboard Program**  
    Uses Streamlit and Plotly to display the data in an interactive dashboard with filters, charts, and event details.
 
+## Live App
+
+[MLB History Dashboard](https://mlb-capstone-project.onrender.com/)
+
 ## Assignment Requirements Covered
 
 This project closes all main lesson requirements:
@@ -73,6 +77,7 @@ This project uses baseball history data from Baseball Almanac.
 
 ## Folder Structure
 
+```text
 lesson14_mlb_dashboard/
 │
 ├── scraping/
@@ -96,10 +101,10 @@ lesson14_mlb_dashboard/
 │   └── mlb_history.db
 │
 ├── screenshots/
-│   └── mlb_dashboard_screenshot_1.png
-|   └── mlb_dashboard_screenshot_2.png
-|   └── mlb_dashboard_screenshot_3.png
-|   └── mlb_dashboard_screenshot_4.png
+│   ├── mlb_dashboard_screenshot_1.png
+│   ├── mlb_dashboard_screenshot_2.png
+│   ├── mlb_dashboard_screenshot_3.png
+│   └── mlb_dashboard_screenshot_4.png
 │
 ├── requirements.txt
 └── README.md
