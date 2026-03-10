@@ -2,13 +2,19 @@ import streamlit as st
 import pandas as pd
 import sqlite3
 import plotly.express as px
-# CONSTANTS
 # database path
 DB_PATH = "database/mlb_history.db"
 
 LEAGUE_COLORS = {
-    "AL": "#7abae8",
-    "NL": "#122B64"
+    "AL": "#4F9CF9",
+    "NL": "#F59E0B"
+}
+
+SECTION_COLORS = {
+    "Off the field...": "#60A5FA",
+    "In the American League...": "#2563EB",
+    "In the National League...": "#F59E0B",
+    "Around the League...": "#A78BFA"
 }
 
 # Configure the page
@@ -21,16 +27,48 @@ st.set_page_config(
 # STYLING
 st.markdown("""
 <style>
-    .sub-text {
-        color: #b0b0b0;
-        margin-bottom: 0.8rem;
-        font-size: 1.15rem;
+    /* Main page title */
+    .main-banner {
+        background: linear-gradient(90deg, #111827, #1d4ed8);
+        padding: 3.2rem 1.2rem;
+        border-radius: 18px;
+        font-size: 3.05rem;
+        font-weight: 800;
         text-align: center;
+        color: #ffffff;
+        margin-bottom: 0.5rem;
+        border: 1px solid #243041;
+        line-height: 1.5;
     }
 
+    /* Subtitle under main title */
+    .sub-text {
+        color: #d1d5db;
+        margin-bottom: 0.8rem;
+        font-size: 1.08rem;
+        text-align: center;
+        line-height: 1.5;
+    }
+
+    /* Section banners */
+    .section-banner {
+        background-color: #0f172a;
+        padding: 0.95rem 1rem;
+        border-radius: 14px;
+        font-size: 1.6rem;
+        font-weight: 700;
+        color: #ffffff;
+        margin-top: 1rem;
+        margin-bottom: 1rem;
+        border: 1px solid #243041;
+        border-left: 5px solid #4F9CF9;
+        line-height: 1.3;
+    }
+
+    /* Event cards */
     .event-box {
         background-color: #111827;
-        border: 1px solid #2d3748;
+        border: 1px solid #243041;
         border-radius: 12px;
         padding: 1rem;
         margin-bottom: 0.8rem;
@@ -39,58 +77,143 @@ st.markdown("""
     .event-label {
         color: #9ca3af;
         font-size: 0.9rem;
+        line-height: 1.4;
     }
 
     .event-text {
         color: #ffffff;
-        font-size: 1rem;
+        font-size: 0.98rem;
+        line-height: 1.55;
         margin-top: 0.5rem;
     }
 
-    .section-banner {
-        background-color: #111827;
-        padding: 0.85rem 1rem;
-        border-radius: 14px;
-        font-size: 1.45rem;
-        font-weight: 700;
-        color: white;
-        margin-top: 1rem;
-        margin-bottom: 1rem;
-        border: 1px solid #2d3748;
-    }
-            
+    /* Sidebar custom headings */
     .sidebar-section-title {
-        font-size: 1.55rem;
+        font-size: 1.35rem;
         font-weight: 700;
         color: #ffffff;
         margin-top: 0.2rem;
-        margin-bottom: 0.6rem;
+        margin-bottom: 0.9rem;
+        line-height: 1.3;
     }
 
     .sidebar-filter-title {
         font-size: 1rem;
         font-weight: 600;
         color: #d1d5db;
-        margin-top: 0.5rem;
-        margin-bottom: 0.4rem;
+        margin-top: 0.7rem;
+        margin-bottom: 0.55rem;
+        line-height: 1.3;
     }
 
-    .main-banner {
-        background: linear-gradient(90deg, #111827, #1d4ed8);
-        padding: 3.1rem 1.2rem;
-        border-radius: 18px;
-        font-size: 3rem;
-        font-weight: 800;
-        text-align: center;
-        color: white;
-        margin-bottom: 0.4rem;
-        border: 1px solid #2d3748;
-    }
-            
+    /* Soft divider */
     .soft-divider {
-        border-top: 1px solid rgba(148, 163, 184, 0.12);
+        border-top: 1px solid rgba(148, 163, 184, 0.18);
         margin-top: 1.2rem;
         margin-bottom: 1.2rem;
+    }
+
+    /* Markdown titles like ### */
+    h3 {
+        font-size: 1.28rem !important;
+        font-weight: 700 !important;
+        line-height: 1.35 !important;
+        margin-top: 0.35rem !important;
+        margin-bottom: 0.25rem !important;
+        color: #ffffff !important;
+    }
+
+    /* General paragraph text in markdown */
+    div[data-testid="stMarkdownContainer"] p {
+        font-size: 0.98rem;
+        line-height: 1.5;
+        color: #d1d5db;
+    }
+
+    /* Sidebar radio option spacing */
+    section[data-testid="stSidebar"] div[role="radiogroup"] label {
+        padding-top: 0.42rem !important;
+        padding-bottom: 0.42rem !important;
+        margin-bottom: 0.55rem !important;
+    }
+
+    /* Sidebar radio option text */
+    section[data-testid="stSidebar"] div[role="radiogroup"] label p {
+        font-size: 1.05rem !important;
+        font-weight: 600 !important;
+        line-height: 1.45 !important;
+        color: #ffffff !important;
+    }
+
+    /* Sidebar widget labels */
+    section[data-testid="stSidebar"] .stSelectbox label p,
+    section[data-testid="stSidebar"] .stSlider label p,
+    section[data-testid="stSidebar"] .stRadio label p {
+        font-size: 0.97rem !important;
+        font-weight: 500 !important;
+        line-height: 1.4 !important;
+        color: #d1d5db !important;
+    }
+
+    /* Main page widget labels */
+    .stSelectbox label p,
+    .stSlider label p,
+    .stRadio label p {
+        font-size: 0.98rem !important;
+        font-weight: 500 !important;
+        line-height: 1.4 !important;
+        color: #d1d5db !important;
+    }
+
+    /* Dataframe text */
+    div[data-testid="stDataFrame"] {
+        font-size: 0.94rem;
+    }
+
+    /* Sidebar top padding */
+    section[data-testid="stSidebar"] {
+        padding-top: 0.5rem;
+    }
+            
+        /* Standard app accent color for interactive controls */
+    :root {
+        --app-accent: #4F9CF9;
+        --app-accent-soft: rgba(79, 156, 249, 0.18);
+    }
+
+    /* Slider */
+    .stSlider [data-baseweb="slider"] div[role="slider"] {
+        background-color: var(--app-accent) !important;
+        border-color: var(--app-accent) !important;
+    }
+
+    .stSlider [data-baseweb="slider"] > div > div > div {
+        background-color: var(--app-accent) !important;
+    }
+
+    /* Selectbox / text input / number input focus */
+    .stSelectbox div[data-baseweb="select"] > div:focus-within,
+    .stTextInput input:focus,
+    .stNumberInput input:focus,
+    .stTextArea textarea:focus {
+        border-color: var(--app-accent) !important;
+        box-shadow: 0 0 0 1px var(--app-accent) !important;
+    }
+
+    /* Radio selected text area */
+    .stRadio [role="radiogroup"] label[data-checked="true"] {
+        background-color: var(--app-accent-soft) !important;
+        border-radius: 8px;
+    }
+
+    /* Checkbox accent */
+    .stCheckbox input:checked {
+        accent-color: var(--app-accent);
+    }
+
+    /* General input accent where supported */
+    input, select, textarea {
+        accent-color: var(--app-accent);
     }
 </style>
 """, unsafe_allow_html=True)
@@ -404,7 +527,11 @@ if page_section in ["Full Dashboard", "Events Explorer"]:
                     title=f"Event Count by Year ({selected_event_range[0]} to {selected_event_range[1]})",
                     height=320
                 )
-                fig_events_year.update_layout(xaxis_title="Year", yaxis_title="Event Count")
+                fig_events_year.update_layout(
+                    xaxis_title="Year",
+                    yaxis_title="Event Count",
+                    title_x=0.25
+                )
                 st.plotly_chart(fig_events_year, use_container_width=True)
             else:
                 st.info("No event summary data found.")
@@ -425,9 +552,14 @@ if page_section in ["Full Dashboard", "Events Explorer"]:
                     y="Event Count",
                     color="Section",
                     title=f"Event Count by Section ({selected_event_range[0]} to {selected_event_range[1]})",
-                    height=320
+                    height=320,
+                    color_discrete_map=SECTION_COLORS
                 )
-                fig_events_section.update_layout(xaxis_title="Section", yaxis_title="Event Count")
+                fig_events_section.update_layout(
+                    xaxis_title="Section",
+                    yaxis_title="Event Count",
+                    title_x=0.25
+                )
                 st.plotly_chart(fig_events_section, use_container_width=True)
             else:
                 st.info("No section summary data found.")
@@ -437,7 +569,8 @@ if page_section in ["Full Dashboard", "Events Explorer"]:
         # left side for year & charts
         # right side for section & event cards
         detail_left_col, detail_divider_col, detail_right_col = st.columns([1, 0.03, 1])
-
+        
+        # left side has a year selector and two charts that update based on the selected year
         with detail_left_col:
             selected_event_year = st.selectbox(
                 "Choose an exact event year",
@@ -459,7 +592,8 @@ if page_section in ["Full Dashboard", "Events Explorer"]:
                     x="Section",
                     y="Event Count",
                     color="Section",
-                    title=f"Event Count by Section in {selected_event_year}"
+                    title=f"Event Count by Section in {selected_event_year}",
+                    color_discrete_map=SECTION_COLORS
                 )
                 fig_detail_section.update_layout(
                     xaxis_title="Section",
@@ -515,7 +649,7 @@ if page_section in ["Full Dashboard", "Events Explorer"]:
             st.markdown("### Historical Event Details")
             st.caption("These event cards show the detailed event notes for the selected year and section.")
 
-            # These cards use the selected year and selected section
+            # These cards use the selected year and selected section to filter the event rows and show the event text along with league and section labels
             if not detailed_events_df.empty:
                 for _, row in detailed_events_df.iterrows():
                     st.markdown(
