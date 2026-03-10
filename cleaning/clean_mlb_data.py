@@ -40,10 +40,14 @@ def clean_stat_file(file_name):
     cleaned_rows[metric_col] = cleaned_rows[metric_col].astype(float)
 
     # Remove duplicate rows
-    cleaned_rows = cleaned_rows.drop_duplicates(subset=["Year", "Section", "Event_Text"])
+    cleaned_rows = cleaned_rows.drop_duplicates(subset=["Year", "League", "Player", "Team", metric_col])
+
+    # to count how many rows were removed during cleaning
+    removed_rows = len(df) - len(cleaned_rows)
 
     # Show the number of rows after cleaning
     print(f"Rows after cleaning: {len(cleaned_rows)}")
+    print(f"Rows removed during cleaning: {removed_rows}")
 
     # Build the cleaned file name
     cleaned_filename = file_name.replace("_raw.csv", "_cleaned.csv")
@@ -89,8 +93,12 @@ def clean_events_file(file_name):
     # Removing duplicated rows
     cleaned_rows = cleaned_rows.drop_duplicates(subset=["Year", "Section", "Event_Text"])
 
+    # to count how many rows were removed during cleaning
+    removed_rows = len(df) - len(cleaned_rows)
+
     # show the number of rows after cleaning
     print(f"Rows after cleaning: {len(cleaned_rows)}")
+    print(f"Rows removed during cleaning: {removed_rows}")
 
     # building the cleaned file name
     cleaned_filename = file_name.replace("_raw.csv", "_cleaned.csv")
